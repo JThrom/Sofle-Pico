@@ -126,7 +126,7 @@ Requirements interview substantially complete. The first JellyTitan-based baseli
 - Confirm the installed flash module capacity against the current QMK 2 MiB Pico build assumption.
 - Compare QMK `0.35.2` with JellyTitan's Sofle-compatible branch; determine and record the import/update delta.
 - Exact QMK/toolchain/dependency versions and import procedure.
-- Exact CI implementation and pinned toolchain/dependency versions.
+- Remaining CI coverage for dependency/security audits, work/service profiles, auto-merge, and release builds; the initial Sofle build workflow pins its container image digest and action revisions.
 - Define storage instrumentation that distinguishes approved VIA keymap/macro/config writes from any event-history writes.
 - Whether the VIA configurator definition needs adjustment for the migrated keyboard.
 - Confirm work/service profile VID:PID values with IT and define the exact build targets/configuration split.
@@ -246,7 +246,7 @@ No directly exploitable vulnerability was identified in the initial review of th
 2. Compare pinned QMK `0.35.2` with JellyTitan's Sofle-compatible branch and port the required keyboard definition/keymap behavior.
 3. Confirm the PCB/OLED variant and define the executable hash bounds and canonical raw `.bin` comparison procedure. Linker bounds and raw-image manifests are now measured for separate LH/RH builds; installed flash capacity remains open.
 4. Make the QMK fork canonical for firmware/keymaps/OLED; replace the editable Sofle-Pico source copy with a canonical reference after migration.
-5. Add least-privilege CI for lint/config validation, relevant unit tests, pinned LH/RH builds, dependency/security checks, wireless/keylogger/storage audit tests, locked work and service/update firmware profiles, all-green auto-merge, and SemVer release builds.
+5. Add least-privilege CI for lint/config validation, relevant unit tests, pinned LH/RH builds, dependency/security checks, wireless/keylogger/storage audit tests, locked work and service/update firmware profiles, all-green auto-merge, and SemVer release builds. The initial Sofle-specific workflow now runs manifest tests, builds isolated LH/RH artifacts without deploying, generates linker-bounded manifests, and uploads the artifacts.
 6. Publish `.bin`/UF2 checksums and OIDC-backed attestations; implement the OLED version/commit and short live-digest prefix; add the custom logo when supplied.
 7. Verify attestations/checksums online, flash both halves, complete the physical test checklist, and document recovery steps and RP2040 limitations.
 
