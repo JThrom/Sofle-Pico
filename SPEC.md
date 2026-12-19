@@ -123,7 +123,7 @@ Requirements interview substantially complete. The first JellyTitan-based baseli
 ### Open
 
 - Exact PCB/hardware revision, RP2040 module/flash variant, and OLED module/footprint.
-- Confirm the executable flash bounds from the selected QMK linker outputs and implement the raw `.bin` comparison procedure.
+- Confirm the installed flash module capacity against the current QMK 2 MiB Pico build assumption.
 - Compare QMK `0.35.2` with JellyTitan's Sofle-compatible branch; determine and record the import/update delta.
 - Exact QMK/toolchain/dependency versions and import procedure.
 - Exact CI implementation and pinned toolchain/dependency versions.
@@ -211,7 +211,10 @@ Agreed threat boundary and proposed implementation baseline:
 - Startup-clear LH/RH artifacts are saved in `qmk_firmware/.build/baseline-sec1-b0.4/`; both identify RP2040 family `0xE48BFF56`, target `0x10000000`, and contain `SEC1-B0.1`. The LH b0.4 UF2 has been flashed; it wrote 141,824 bytes and returned to runtime HID (`4A54:5350`). RH b0.4 flashing is pending.
 - Timed-splash b0.5 LH UF2: 143,872 bytes, SHA-256 `1626ec560115b9239e55afb54036efb740d23334ce65647d648aa4e5ba4380e5`.
 - Timed-splash b0.5 RH UF2: 143,872 bytes, SHA-256 `78df8bce6f04019b95b83fda550ddc338fa976505617bf12514bbe92f1c80846`.
-- Timed-splash artifacts are saved in `qmk_firmware/.build/baseline-sec1-b0.5/`. They contain `SEC1-B0.1`. LH and RH b0.5 UF2s were flashed from the approved updater, each writing 143,872 bytes and returning to runtime HID (`4A54:5350`).
+- Separate clean LH/RH builds confirm the executable flash range is `[0x10000000, 0x100118f8)` (71,928 bytes) for both halves. The canonical raw `.bin` SHA-256 values are LH `bac0ec159f0da6644fcbf44c04191bb4b9174d072257b8521352aa36a995ddb6` and RH `dfc0069c7feecf4e25c829a4819d7bdaf9da3b03dd5dc88b19c462a3b673bd98`.
+- The QMK Pico build defaults to 2 MiB flash, and the RP2040 wear-leveling configuration reserves the final 8,192 bytes for mutable EEPROM, starting at `0x101fe000`. Both linker-bounded images end well before this region. The physical flash module capacity remains unconfirmed, so this boundary is tied to the current build configuration, not yet verified against the installed hardware.
+- The manifest helper at `qmk_firmware/util/ci/firmware_image_manifest.py` extracts the exclusive linker bounds, checks the raw `.bin` length, and emits raw `.bin` and UF2 SHA-256 values. Its 8 unit tests pass; manifests from both isolated builds report the bounds and hashes above.
+- Timed-splash artifacts are saved in `qmk_firmware/.build/baseline-sec1-b0.5/`; both UF2s contain `SEC1-B0.1`. The saved RH UF2 was found to be an accidental LH duplicate and has been replaced with the independently rebuilt RH artifact, which matches the RH hash recorded above. LH and RH b0.5 UF2s were flashed from the approved updater, each writing 143,872 bytes and returning to runtime HID (`4A54:5350`).
 - The user approved VIA dynamic-keymap reset command `0x06`. Raw HID confirmed protocol `0x000D`, five layers, and successful reset acknowledgements on both halves. On LH, the top-left key changed from stale `KC_EQL` (`0x002E`) to the expected `KC_GRV` (`0x0035`); QWERTY Escape, Tab, and Backspace, Lower F1, and Raise Insert also read back correctly. VIA keymap storage is local to each half's EEPROM, so both halves needed the reset.
 - The reset updates dynamic keycodes and encoder mappings from the compiled VIA map. It does not reset the full EEPROM or touch the VIA macro buffer. No macro strings were reset.
 - The user confirmed LH looks correct with the timed splash and previously confirmed the RH rotation correction is fixed. RH b0.5 has now been flashed; physical RH splash/startup-clear, key/layer, encoder, split, marker, and cold-boot checks remain pending.
@@ -241,7 +244,7 @@ No directly exploitable vulnerability was identified in the initial review of th
 
 1. Complete; `jthrom/qmk_firmware` is forked from official QMK and its `sec1` branch is pushed. Record and protect this branch once CI checks are configured.
 2. Compare pinned QMK `0.35.2` with JellyTitan's Sofle-compatible branch and port the required keyboard definition/keymap behavior.
-3. Confirm the PCB/OLED variant and, from QMK linker outputs, define the executable hash bounds and canonical raw `.bin` comparison procedure.
+3. Confirm the PCB/OLED variant and define the executable hash bounds and canonical raw `.bin` comparison procedure. Linker bounds and raw-image manifests are now measured for separate LH/RH builds; installed flash capacity remains open.
 4. Make the QMK fork canonical for firmware/keymaps/OLED; replace the editable Sofle-Pico source copy with a canonical reference after migration.
 5. Add least-privilege CI for lint/config validation, relevant unit tests, pinned LH/RH builds, dependency/security checks, wireless/keylogger/storage audit tests, locked work and service/update firmware profiles, all-green auto-merge, and SemVer release builds.
 6. Publish `.bin`/UF2 checksums and OIDC-backed attestations; implement the OLED version/commit and short live-digest prefix; add the custom logo when supplied.
